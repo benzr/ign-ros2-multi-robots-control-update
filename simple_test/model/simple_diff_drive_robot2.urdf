@@ -1,0 +1,176 @@
+<?xml version="1.0"?>
+<robot name="SimpleDiffDriveRobot2" xmlns:xacro="http://ros.org/wiki/xacro">
+
+    <xacro:property name="my_blue" value="0.0 0.5 1.0 1"/>
+    <xacro:property name="my_red" value="1.0 0.2 0.2 1"/>
+
+    <xacro:macro name="set_color_material" params="color">
+        <visual>
+        <material>
+            <ambient>${color}</ambient>  <!-- not translated in SDF-->
+            <diffuse>${color}</diffuse>
+            <specular>1 1 1 1</specular> <!-- not translated in SDF-->
+        </material>
+        </visual>
+    </xacro:macro> 
+
+
+    <link name="Dummy_Base"/>
+
+    <link name="Body">
+        <inertial>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 0.000000 0.000000" />
+            <inertia ixy="0.0" ixx="0.15000002086163" izz="0.67500007152557" iyz="0.0" iyy="0.5550000667572" ixz="0.0" />
+            <mass value="18.000001907349" />
+        </inertial>
+        <collision>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 0.000000 0.000000" />
+            <geometry>
+                <box size="0.600000 0.300000 0.100000" />
+            </geometry>
+        </collision>
+        <visual>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 0.000000 0.000000" />
+            <geometry>
+                <box size="0.600000 0.300000 0.100000" />
+            </geometry>
+        </visual>
+    </link>
+
+    <gazebo reference="Body">
+        <xacro:set_color_material color="${my_blue}"/> 
+    </gazebo>
+   
+    <link name="LeftWheel">
+        <inertial>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 -0.000000 0.000000" />
+            <inertia ixy="0.0" ixx="0.020616704598069" izz="0.039760790765285" iyz="0.0" iyy="0.020616704598069" ixz="0.0" />
+            <mass value="3.5342922210693" />
+        </inertial>
+        <collision>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 0.000000 0.000000" />
+            <geometry>
+                <cylinder radius="0.15000000596046" length="0.050000000745058" />
+            </geometry>
+        </collision>
+        <visual>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 0.000000 0.000000" />
+            <geometry>
+                <cylinder radius="0.15000000596046" length="0.050000000745058" />
+            </geometry>
+        </visual>
+    </link>
+
+    <gazebo reference="LeftWheel">
+        <xacro:set_color_material color="${my_red}"/> 
+    </gazebo>
+   
+    <joint type="continuous" name="LeftMotor2">
+        <axis xyz="0 0 1" />
+        <parent link="Body" />
+        <child link="LeftWheel" />
+        <origin rpy="-1.570795 3.141593 -3.141593" xyz="0.100000 0.300000 -0.000000" />
+    </joint>
+
+    <link name="RightWheel">
+        <inertial>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 -0.000000 0.000000" />
+            <inertia ixy="0.0" ixx="0.020616704598069" izz="0.039760790765285" iyz="0.0" iyy="0.020616704598069" ixz="0.0" />
+            <mass value="3.5342922210693" />
+        </inertial>
+        <collision>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 0.000000 0.000000" />
+            <geometry>
+                <cylinder radius="0.15000000596046" length="0.050000000745058" />
+            </geometry>
+        </collision>
+        <visual>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 0.000000 0.000000" />
+            <geometry>
+                <cylinder radius="0.15000000596046" length="0.050000000745058" />
+            </geometry>
+        </visual>
+    </link>
+
+    <gazebo reference="RightWheel">
+        <xacro:set_color_material color="${my_red}"/> 
+    </gazebo>
+
+    <joint type="continuous" name="RightMotor2">
+        <axis xyz="0 0 1" />
+        <parent link="Body" />
+        <child link="RightWheel" />
+        <origin rpy="-1.570796 3.141593 -3.141593" xyz="0.100000 -0.300000 0.000000" />
+    </joint>
+
+    <link name="CasterWheel">
+        <inertial>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="-0.000000 0.000000 0.000000" />
+            <inertia ixy="0.0" ixx="1.6362462702091e-05" izz="1.6362462702091e-05" iyz="0.0" iyy="1.6362462702091e-05" ixz="0.0" />
+            <mass value="0.065449848771095" />
+        </inertial>
+        <collision>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 0.000000 0.000000" />
+            <geometry>
+                <sphere radius="0.025000000372529" />
+            </geometry>
+        </collision>
+        <visual>
+            <origin rpy="-3.141593 3.141593 -3.141593" xyz="0.000000 0.000000 0.000000" />
+            <geometry>
+                <sphere radius="0.025000000372529" />
+            </geometry>
+        </visual>
+    </link>
+
+    <gazebo reference="CasterWheel">
+        <xacro:set_color_material color="${my_red}"/> 
+    </gazebo>
+
+    <joint type="continuous" name="CasterJoint">
+        <axis xyz="0 0 1" />
+        <parent link="Body" />
+        <child link="CasterWheel" />
+        <origin rpy="-3.141593 3.141593 -3.141593" xyz="-0.300000 -0.000000 -0.125000" />
+    </joint>
+    
+    <joint name="dummy_base_to_body_link" type="fixed">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <parent link="Dummy_Base" />
+        <child link="Body" />
+        <axis xyz="0 0 1" />
+    </joint>
+
+    <ros2_control name="IgnitionSystem" type="system">
+    <hardware>
+      <plugin>ign_ros2_control/IgnitionSystem</plugin>
+    </hardware>
+    <joint name="LeftMotor2">
+      <command_interface name="velocity">
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="RightMotor2">
+      <command_interface name="velocity">
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+     <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+      <!-- <controller_manager_prefix_node_name>robot2</controller_manager_prefix_node_name> -->
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>/robot2/robot_state_publisher</robot_param_node>
+      <ros>
+        <namespace>/robot2</namespace>
+      </ros>
+      <parameters>$(find simple_diff_drive)/robot_controllers_robot2.yaml</parameters>
+    </plugin>  
+  </gazebo>
+
+</robot>
