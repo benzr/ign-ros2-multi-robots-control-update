@@ -10,7 +10,7 @@ git clone https://github.com/ros-controls/ros2_controllers.git -b foxy
 git clone --depth 1 --branch 0.1.4 https://github.com/ros-controls/gz_ros2_control.git
 ```
 
-## test package
+## simple test package
 A simple test package has been added to test the implementation of namespaces in ROS2 control.
 It uses a very simple differential drive robot.
 ```bash

@@ -1,3 +1,5 @@
+import os
+from glob import glob
 from setuptools import setup
 
 package_name = 'simple_test'
@@ -18,10 +20,10 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='newubu',
+    maintainer='BenBlop',
     maintainer_email='benblop@gmail.com',
-    description='TODO: Package description',
-    license='TODO: License declaration',
+    description='Simple diff drive bot for test',
+    license='Apache License 2.0',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [

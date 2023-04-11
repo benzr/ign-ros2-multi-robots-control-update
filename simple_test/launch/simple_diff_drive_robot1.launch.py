@@ -20,7 +20,7 @@ def generate_launch_description():
     # Launch Arguments
     use_sim_time = LaunchConfiguration('use_sim_time', default=True)
 
-    pkg_share = FindPackageShare(package='simple_diff_drive').find('simple_diff_drive')
+    pkg_share = FindPackageShare(package='simple_test').find('simple_test')
     empty_world_sdf = os.path.join(pkg_share,'empty.sdf')
     print (empty_world_sdf)
     robot_description_urdf = os.path.join(pkg_share,'simple_diff_drive_robot1.urdf')
@@ -47,7 +47,7 @@ def generate_launch_description():
     executable='create',
     output='screen',
     # namespace='/robot1',
-    arguments=[ '-name', 'simple_diff_drive',
+    arguments=[ '-name', 'simple_diff_drive_robot1',
                 '-string', rob_descr_urdf_str,
                 '-allow_renaming', 'true',
                 '-x', '0',

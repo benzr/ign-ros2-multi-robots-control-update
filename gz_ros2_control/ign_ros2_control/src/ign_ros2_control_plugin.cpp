@@ -95,6 +95,9 @@ public:
   // TODO(ahcorde): Add param in plugin tag
   std::string robot_description_node_ = "robot_state_publisher";
 
+  /// \brief Oho! String with the namespace , default /
+  std::string controller_namespace_ = "/";
+
   /// \brief Last time the update method was called
   rclcpp::Time last_update_sim_time_ros_ =
     rclcpp::Time((int64_t)0, RCL_ROS_TIME);
@@ -282,6 +285,15 @@ void IgnitionROS2ControlPlugin::Configure(
   std::vector<std::string> arguments = {"--ros-args", "--params-file", paramFileName};
   auto sdfPtr = const_cast<sdf::Element *>(_sdf.get());
 
+  // Oho! implements "robot_param_node" and  "robot_param" plugin tags
+  if (sdfPtr->HasElement("robot_param_node")) {
+    this->dataPtr->robot_description_node_ =  sdfPtr->GetElement("robot_param_node")->Get<std::string>();
+  }
+
+  if (sdfPtr->HasElement("robot_param")) {
+    this->dataPtr->robot_description_ =  sdfPtr->GetElement("robot_param")->Get<std::string>();
+  }
+  
   if (sdfPtr->HasElement("ros")) {
     sdf::ElementPtr sdfRos = sdfPtr->GetElement("ros");
 
@@ -292,9 +304,11 @@ void IgnitionROS2ControlPlugin::Configure(
       if (ns.empty() || ns[0] != '/') {
         ns = '/' + ns;
       }
-      std::string ns_arg = std::string("__ns:=") + ns;
-      arguments.push_back(RCL_REMAP_FLAG);
-      arguments.push_back(ns_arg);
+      this->dataPtr->controller_namespace_ = ns;
+      // Oho!  do not add --remap tag in --ros-args as same ns will apply to all controllers and controller managers
+      //std::string ns_arg = std::string("__ns:=") + ns;
+      //arguments.push_back(RCL_REMAP_FLAG);
+      //arguments.push_back(ns_arg);
     }
 
     // Get list of remapping rules from SDF
@@ -319,11 +333,15 @@ void IgnitionROS2ControlPlugin::Configure(
   if (!rclcpp::ok()) {
     rclcpp::init(static_cast<int>(argv.size()), argv.data());
     std::string node_name = "ignition_ros_control";
-    if (!controllerManagerPrefixNodeName.empty()) {
-      node_name = controllerManagerPrefixNodeName + "_" + node_name;
-    }
-    this->dataPtr->node_ = rclcpp::Node::make_shared(node_name);
   }
+  // Oho! allow creation of multiple "ignition_ros_control" nodes 
+  std::string node_name = "ignition_ros_control";
+  if (!controllerManagerPrefixNodeName.empty()) {
+    node_name = controllerManagerPrefixNodeName + "_" + node_name;
+  }
+  // Oho! as --remap has no been placed in rclcpp::init() argv, we define ns explicitly here
+  this->dataPtr->node_ = rclcpp::Node::make_shared(node_name,this->dataPtr->controller_namespace_);
+
   this->dataPtr->executor_ = std::make_shared<rclcpp::executors::MultiThreadedExecutor>();
   this->dataPtr->executor_->add_node(this->dataPtr->node_);
   this->dataPtr->stop_ = false;
@@ -406,7 +424,8 @@ void IgnitionROS2ControlPlugin::Configure(
     new controller_manager::ControllerManager(
       std::move(resource_manager_),
       this->dataPtr->executor_,
-      controllerManagerNodeName));
+      controllerManagerNodeName,
+      this->dataPtr->controller_namespace_)); // Oho! ns explicitly added for this new controller manager 
   this->dataPtr->executor_->add_node(this->dataPtr->controller_manager_);
 
   if (!this->dataPtr->controller_manager_->has_parameter("update_rate")) {

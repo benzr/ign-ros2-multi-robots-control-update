@@ -169,7 +169,7 @@
       <ros>
         <namespace>/robot2</namespace>
       </ros>
-      <parameters>$(find simple_diff_drive)/robot_controllers_robot2.yaml</parameters>
+      <parameters>$(find simple_test)/robot_controllers_robot2.yaml</parameters>
     </plugin>  
   </gazebo>
 
