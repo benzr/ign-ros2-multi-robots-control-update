@@ -62,6 +62,7 @@ ControllerManager::ControllerManager(
   loader_(std::make_shared<pluginlib::ClassLoader<controller_interface::ControllerInterface>>(
     kControllerInterfaceName, kControllerInterface))
 {
+  RCLCPP_INFO(this->get_logger(), "Oho! [new controller manager(1)] name=%s, namespace=%s",this->get_name(),this->get_namespace());
   std::string robot_description = "";
   get_parameter("robot_description", robot_description);
   if (robot_description.empty())
@@ -87,6 +88,7 @@ ControllerManager::ControllerManager(
   loader_(std::make_shared<pluginlib::ClassLoader<controller_interface::ControllerInterface>>(
     kControllerInterfaceName, kControllerInterface))
 {
+  RCLCPP_INFO(this->get_logger(), "Oho! [new controller manager(2)] name=%s, namespace=%s",this->get_name(),this->get_namespace());
   init_services();
 }
 
@@ -152,7 +154,7 @@ void ControllerManager::init_services()
 controller_interface::ControllerInterfaceSharedPtr ControllerManager::load_controller(
   const std::string & controller_name, const std::string & controller_type)
 {
-  RCLCPP_INFO(get_logger(), "Loading controller '%s'", controller_name.c_str());
+  RCLCPP_INFO(get_logger(), "Loading controller %s (type '%s')", controller_name.c_str(), controller_type.c_str());
 
   if (!loader_->isClassAvailable(controller_type))
   {
@@ -174,11 +176,42 @@ controller_interface::ControllerInterfaceSharedPtr ControllerManager::load_contr
   return add_controller_impl(controller_spec);
 }
 
+// Oho! load_controller with namespace
+controller_interface::ControllerInterfaceSharedPtr ControllerManager::load_controller(
+  const std::string & controller_name, const std::string & controller_type, const std::string & controller_namespace)
+{
+  RCLCPP_INFO(get_logger(), "Loading controller %s with type '%s'", controller_name.c_str(), controller_type.c_str());
+
+  if (!loader_->isClassAvailable(controller_type))
+  {
+    RCLCPP_ERROR(get_logger(), "Loader for controller '%s' not found.", controller_name.c_str());
+    RCLCPP_INFO(get_logger(), "Available classes:");
+    for (const auto & available_class : loader_->getDeclaredClasses())
+    {
+      RCLCPP_INFO(get_logger(), "  %s", available_class.c_str());
+    }
+    return nullptr;
+  }
+
+  auto controller = loader_->createSharedInstance(controller_type);
+  ControllerSpec controller_spec;
+  controller_spec.c = controller;
+  controller_spec.info.name = controller_name;
+  controller_spec.info.type = controller_type;
+  this->controller_namespace = controller_namespace;
+
+  return add_controller_impl(controller_spec);
+}
+
 controller_interface::ControllerInterfaceSharedPtr ControllerManager::load_controller(
   const std::string & controller_name)
 {
   const std::string param_name = controller_name + ".type";
   std::string controller_type;
+  // Oho! get controller type param with namespace and save namespace for controller node creation
+  std::string controller_ns = get_namespace();
+  const std::string param_name_ns = controller_ns + '/' + param_name;
+  controller_namespace = controller_ns;
 
   // We cannot declare the parameters for the controllers that will be loaded in the future,
   // because they are plugins and we cannot be aware of all of them.
@@ -186,16 +219,17 @@ controller_interface::ControllerInterfaceSharedPtr ControllerManager::load_contr
   // we haven't done so, and then read it.
 
   // Check if parameter has been declared
-  if (!has_parameter(param_name))
+  if (!has_parameter(param_name_ns))
   {
-    declare_parameter(param_name, rclcpp::ParameterValue());
+    declare_parameter(param_name_ns, rclcpp::ParameterValue());
   }
-  if (!get_parameter(param_name, controller_type))
+  if (!get_parameter(param_name_ns, controller_type))
   {
     RCLCPP_ERROR(get_logger(), "The 'type' param not defined for '%s'.", controller_name.c_str());
     return nullptr;
   }
   return load_controller(controller_name, controller_type);
+
 }
 
 controller_interface::return_type ControllerManager::unload_controller(
@@ -626,8 +660,8 @@ controller_interface::ControllerInterfaceSharedPtr ControllerManager::add_contro
       controller.info.name.c_str());
     return nullptr;
   }
-
-  if (controller.c->init(controller.info.name) == controller_interface::return_type::ERROR)
+  // Oho! add namespace to controller node 
+  if (controller.c->init(controller.info.name, this->controller_namespace) == controller_interface::return_type::ERROR)
   {
     to.clear();
     RCLCPP_ERROR(

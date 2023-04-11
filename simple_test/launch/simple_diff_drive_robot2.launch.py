@@ -53,7 +53,7 @@ def generate_launch_description():
     executable='create',
     output='screen',
     # namespace='/robot2',
-    arguments=[ '-name', 'simple_diff_drive_clone',
+    arguments=[ '-name', 'simple_diff_drive_robot2',
                 '-string', robcl_descr_urdf_str,
                 '-allow_renaming', 'true',
                 '-x', '0.0',

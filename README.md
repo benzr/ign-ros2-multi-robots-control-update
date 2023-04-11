@@ -23,4 +23,57 @@ Apply usual changes
  - Create a **config** with the .yaml files defining the controllers, one file per robot.
  - Create a **launch** folder with one launch file per robot. Note that gazebo ignition is started with robot1.
 
-  
+## changes
+Changes are briefly described here.
+### gz_ros2_control
+Add namespaces in 'ign_ros2_control_plugin' and test that the 2 robots controllers are in different namespaces /robot1 and /robot2.
+```bash
+# first terminal
+colcon build && source install/setup.bash && ros2 launch simple_test simple_diff_drive_robot1.launch.py
+# second terminal
+source install/setup.bash && ros2 launch simple_test simple_diff_drive_robot2.launch.py
+# third terminal
+rqt_graph
+```
+The execution of rqt_graph should give a graph with the  namespaces /robot1 and /robot2 with a controller manager per robot:  
+![controller_managers_namespaces](/simple_test/resource/controller_managers_with_namespaces.png?raw=true "controller managers in robot namespaces")
+
+### ros2_control
+Now we have to spawn the controllers with the same namespace of their controller managers. A new constructor allowing namespaces is added to 'controller_interface'. In 'controller_manager' store the namespace in a class variable and add a new load_control() function that takes the namespace as parameter. 
+
+### ros2_controllers
+The idea is to leave the controllers unchanged, so we can use them is the same way with and without namespaces. Note that this has just been tested on 'velocity_controller'.
+
+### known issues
+ROS2 control CLI does not allow for unloading a controller. 
+```bash 
+# showing controllers works :
+ros2 control list_controllers -c /robot1/controller_manager
+# gives :
+velocity_controller [velocity_controllers/JointGroupVelocityController] active
+# but unload does not work ! 
+ros2 control unload_controller -c /robot1/controller_manager velocity_controller
+```
+
+## test
+```bash
+# first terminal
+colcon build && source install/setup.bash && ros2 launch simple_test simple_diff_drive_robot1.launch.py
+# second terminal
+source install/setup.bash && ros2 launch simple_test simple_diff_drive_robot2.launch.py
+# third terminal
+rqt_graph
+# fourth terminal : manually spawn velocity controllers, first on robot1
+source install/setup.bash && ros2 run controller_manager spawner.py -c /robot2/controller_manager -t velocity_controllers/JointGroupVelocityController -p simple_test/config/robot_controllers_robot2.yaml  velocity_controller
+# then on robot2
+source install/setup.bash && ros2 run controller_manager spawner.py -c /robot2/controller_manager -t velocity_controllers/JointGroupVelocityController -p simple_test/config/robot_controllers_robot2.yaml  velocity_controller
+# robots can now be controlled via namespaces, in place turn of robot1
+ros2 topic pub --once /robot1/velocity_controller/commands std_msgs/msg/Float64MultiArray "{data: [2,-2]}"
+# in place turn of robot2 of half the speed of robot1 and in the opposite direction
+ros2 topic pub --once /robot2/velocity_controller/commands std_msgs/msg/Float64MultiArray "{data: [-1,1]}"
+```
+rqt_graph shows that the controllers are in each robot namespaces  :  
+![controller_managers_namespaces](/simple_test/resource/controllers_with_namespaces.png?raw=true "controllers in robot namespaces")
+
+if **--once** is removed in the publish command, all the nodes and topics can be shown by rqt_graph :
+![publish_velocity_commands_with_namespace](/simple_test/resource/publish_velocity_commands_with_namespace.png?raw=true "separate velocity control on the 2 robots")

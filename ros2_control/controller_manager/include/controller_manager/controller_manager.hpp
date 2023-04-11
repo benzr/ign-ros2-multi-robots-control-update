@@ -51,6 +51,8 @@ public:
   static constexpr bool kWaitForAllResources = false;
   static constexpr double kInfiniteTimeout = 0.0;
 
+  std::string controller_namespace;  // Oho! store controller node namespace
+
   CONTROLLER_MANAGER_PUBLIC
   ControllerManager(
     std::unique_ptr<hardware_interface::ResourceManager> resource_manager,
@@ -70,6 +72,11 @@ public:
   CONTROLLER_MANAGER_PUBLIC
   controller_interface::ControllerInterfaceSharedPtr load_controller(
     const std::string & controller_name, const std::string & controller_type);
+
+  // Oho! allow to define the namespace when spawning the controller
+  CONTROLLER_MANAGER_PUBLIC
+  controller_interface::ControllerInterfaceSharedPtr load_controller(
+    const std::string & controller_name, const std::string & controller_type, const std::string & controller_namespace);
 
   /// load_controller loads a controller by name, the type must be defined in the parameter server.
   /**

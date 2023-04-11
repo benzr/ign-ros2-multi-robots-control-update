@@ -60,6 +60,28 @@ def wait_for_controller_manager(node, controller_manager, timeout_duration):
 
     return False
 
+# Oho! To get the right namespace, wait to the creation of the controller manager
+#      and take its namespace. 
+#      Not clean at all !  a dummy node is created for this ! function to be rewritten !
+def get_controller_manager_namespace (controller_manager, timeout_duration):
+    def full_name(n):
+        return n[1] + ('' if n[1].endswith('/') else '/') + n[0]
+
+    dummy = Node("dummy") # this must be rewritten !
+    timeout = dummy.get_clock().now() + Duration(seconds=timeout_duration)
+    namespace = None
+    while dummy.get_clock().now() < timeout:
+        node_names_and_namespaces = dummy.get_node_names_and_namespaces()
+        for n in node_names_and_namespaces:
+            # print (full_name(n) , controller_manager, full_name(n) == controller_manager)
+            if full_name(n) == controller_manager:
+                namespace = n[1]
+                break
+        time.sleep(0.5)
+        if not namespace is None:
+            break
+    return namespace
+
 
 def is_controller_loaded(node, controller_manager, controller_name):
     controllers = list_controllers(node, controller_manager).controller
@@ -113,33 +135,45 @@ def main(args=None):
         raise FileNotFoundError(
             errno.ENOENT, os.strerror(errno.ENOENT), param_file)
 
-    node = Node('spawner_' + controller_name)
+    controller_namespace = get_controller_manager_namespace (controller_manager_name, controller_manager_timeout)
+    
+    controller_name_with_namespace = controller_name
+    if controller_namespace != "/":
+        controller_name_with_namespace = controller_namespace + '/' + controller_name
+
+    if not controller_namespace is None:
+        node = Node('spawner_' + controller_name, namespace=controller_namespace)
+    else:
+        node = Node('spawner_' + controller_name)
+
+    node.get_logger().info("oho! spawner node '%s' created in namespace '%s'"%(node.get_name(), node.get_namespace()))
     try:
         if not wait_for_controller_manager(node, controller_manager_name,
                                            controller_manager_timeout):
             node.get_logger().error('Controller manager not available')
             return 1
 
-        if is_controller_loaded(node, controller_manager_name, controller_name):
+
+        if is_controller_loaded(node, controller_manager_name, controller_name_with_namespace):
             node.get_logger().info('Controller already loaded, skipping load_controller')
         else:
             if controller_type:
                 ret = subprocess.run(['ros2', 'param', 'set', controller_manager_name,
-                                      controller_name + '.type', controller_type])
+                                      controller_name_with_namespace + '.type', controller_type])
             ret = load_controller(
                 node, controller_manager_name, controller_name)
             if not ret.ok:
                 # Error message printed by ros2 control
                 return 1
-            node.get_logger().info(bcolors.OKBLUE + 'Loaded ' + controller_name + bcolors.ENDC)
+            node.get_logger().info(bcolors.OKBLUE + 'Loaded ' + controller_name_with_namespace + bcolors.ENDC)
 
         if param_file:
-            ret = subprocess.run(['ros2', 'param', 'load', controller_name,
+            ret = subprocess.run(['ros2', 'param', 'load', controller_name_with_namespace,
                                   param_file])
             if ret.returncode != 0:
                 # Error message printed by ros2 param
                 return ret.returncode
-            node.get_logger().info('Loaded ' + param_file + ' into ' + controller_name)
+            node.get_logger().info('Loaded ' + param_file + ' into ' + controller_name_with_namespace)
 
         if not args.load_only:
             ret = configure_controller(
@@ -162,7 +196,7 @@ def main(args=None):
                     return 1
 
                 node.get_logger().info(bcolors.OKGREEN + 'Configured and started ' +
-                                       bcolors.OKCYAN + controller_name + bcolors.ENDC)
+                                       bcolors.OKCYAN + controller_name_with_namespace + bcolors.ENDC)
 
         if not args.unload_on_kill:
             return 0

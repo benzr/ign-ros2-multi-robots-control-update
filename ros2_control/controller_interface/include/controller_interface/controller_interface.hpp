@@ -94,6 +94,10 @@ public:
   CONTROLLER_INTERFACE_PUBLIC
   virtual return_type init(const std::string & controller_name, rclcpp::NodeOptions & node_options);
 
+  // Oho! add constructor allowing namespaces
+  CONTROLLER_INTERFACE_PUBLIC
+  virtual return_type init(const std::string & controller_name, const std::string & controller_namespace);
+
   CONTROLLER_INTERFACE_PUBLIC
   virtual return_type update() = 0;
 
