@@ -42,7 +42,6 @@ def generate_launch_description():
     
     print ("spawn URDF ...")
     spawn_bot1 = Node(
-    # Some Help on arguments : https://github.com/gazebosim/ros_gz/blob/ros2/ros_gz_sim/src/create.cpp
     package='ros_ign_gazebo',
     executable='create',
     output='screen',

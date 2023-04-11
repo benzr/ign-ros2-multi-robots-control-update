@@ -31,12 +31,6 @@ def generate_launch_description():
     xacro.process_doc(robcl_descr)   
     robcl_descr_urdf_str = robcl_descr.toxml()
 
-    # print (rob_descr_urdf_str)
-    # print ("----------------------------------------")
-    # print (rob_descr_sdf_str)
-    # print ("----------------------------------------")
-
-
     # Launch gazebo environment
     launch_gazebo = IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
@@ -48,7 +42,6 @@ def generate_launch_description():
     
 
     spawn_botcl1 = Node(
-    # Some Help on arguments : https://github.com/gazebosim/ros_gz/blob/ros2/ros_gz_sim/src/create.cpp
     package='ros_ign_gazebo',
     executable='create',
     output='screen',
