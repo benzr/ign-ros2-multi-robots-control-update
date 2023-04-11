@@ -77,3 +77,7 @@ rqt_graph shows that the controllers are in each robot namespaces  :
 
 if **--once** is removed in the publish command, all the nodes and topics can be shown by rqt_graph :
 ![publish_velocity_commands_with_namespace](/simple_test/resource/publish_velocity_commands_with_namespace.png?raw=true "separate velocity control on the 2 robots")
+
+<center>
+<img src="/simple_test/resource/two_robots_velocity_controllers_with_namespaces.gif" width="400">
+</center>
