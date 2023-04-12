@@ -45,6 +45,7 @@ Now we have to spawn the controllers with the same namespace of their controller
 The idea is to leave the controllers unchanged, so we can use them is the same way with and without namespaces. Note that this has just been tested on 'velocity_controller'.
 
 ### known issues
+#### cannot unload controllers
 ROS2 control CLI does not allow for unloading a controller. 
 ```bash 
 # showing controllers works :
@@ -54,6 +55,9 @@ velocity_controller [velocity_controllers/JointGroupVelocityController] active
 # but unload does not work ! 
 ros2 control unload_controller -c /robot1/controller_manager velocity_controller
 ```
+#### joint_state_broadcaster not tested
+joint_state_broadcaster has been replaced with joint_state_publisher, the later accepting easily namespaces.
+The use of joint_state_broadcaster has therefore not been tested.
 
 ## test
 Elements are launched separately for debug. Robot1 is spawned first in an empty world, then Robot2 is spawned. The controller managers are started during the spawn of the robots using the <gazebo> tag in URDF files. The controllers (velocity) are started using the spawner.py script of ROS2 control. To test it different velocity commands are published to the two robots. 
