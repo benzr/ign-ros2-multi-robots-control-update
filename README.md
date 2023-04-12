@@ -56,6 +56,7 @@ ros2 control unload_controller -c /robot1/controller_manager velocity_controller
 ```
 
 ## test
+Elements are launched separately for debug. Robot1 is spawned first in an empty world, then Robot2 is spawned. The controller managers are started during the spawn of the robots using the <gazebo> tag in URDF files. The controllers (velocity) are started using the spawner.py script of ROS2 control. To test it different velocity commands are published to the two robots. 
 ```bash
 # first terminal
 colcon build && source install/setup.bash && ros2 launch simple_test simple_diff_drive_robot1.launch.py
@@ -72,6 +73,11 @@ ros2 topic pub --once /robot1/velocity_controller/commands std_msgs/msg/Float64M
 # in place turn of robot2 of half the speed of robot1 and in the opposite direction
 ros2 topic pub --once /robot2/velocity_controller/commands std_msgs/msg/Float64MultiArray "{data: [-1,1]}"
 ```
+All these commands can be executed with a single launch file : simple_diff_drive_two_robots.launch.py
+```bash
+ros2 launch simple_test simple_diff_drive_two_robots.launch.py
+```
+
 rqt_graph shows that the controllers are in each robot namespaces  :  
 ![controller_managers_namespaces](/simple_test/resource/controllers_with_namespaces.png?raw=true "controllers in robot namespaces")
 
