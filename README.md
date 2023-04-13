@@ -69,7 +69,7 @@ source install/setup.bash && ros2 launch simple_test simple_diff_drive_robot2.la
 # third terminal
 rqt_graph
 # fourth terminal : manually spawn velocity controllers, first on robot1
-source install/setup.bash && ros2 run controller_manager spawner.py -c /robot2/controller_manager -t velocity_controllers/JointGroupVelocityController -p simple_test/config/robot_controllers_robot2.yaml  velocity_controller
+source install/setup.bash && ros2 run controller_manager spawner.py -c /robot1/controller_manager -t velocity_controllers/JointGroupVelocityController -p simple_test/config/robot_controllers_robot1.yaml  velocity_controller
 # then on robot2
 source install/setup.bash && ros2 run controller_manager spawner.py -c /robot2/controller_manager -t velocity_controllers/JointGroupVelocityController -p simple_test/config/robot_controllers_robot2.yaml  velocity_controller
 # robots can now be controlled via namespaces, in place turn of robot1
