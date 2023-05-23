@@ -1,0 +1,3 @@
+/simple_test:
+  ros__parameters:
+    print_values: "no"

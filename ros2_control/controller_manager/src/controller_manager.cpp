@@ -89,6 +89,30 @@ ControllerManager::ControllerManager(
     kControllerInterfaceName, kControllerInterface))
 {
   RCLCPP_INFO(this->get_logger(), "Oho! [new controller manager(2)] name=%s, namespace=%s",this->get_name(),this->get_namespace());
+  
+  // set update_rate to default if parameter does not exists ... (TODO: check why it does not exists with namespaces)
+  std::string parameter_name = "update_rate";
+  bool parameter_exists = this->has_parameter(parameter_name);
+  if (parameter_exists)
+  {
+    RCLCPP_INFO(this->get_logger(), "Oho! Parameter '%s' exists", parameter_name.c_str());
+  }
+  else
+  {
+    RCLCPP_INFO(this->get_logger(), "Oho! Parameter '%s' does not exist", parameter_name.c_str());
+    const int DEFAULT_UPDATE_RATE = 100;
+    int update_rate = DEFAULT_UPDATE_RATE;
+    this->set_parameter(rclcpp::Parameter(parameter_name.c_str(), update_rate));
+    parameter_exists = this->has_parameter(parameter_name);
+    if (parameter_exists)
+    {
+      RCLCPP_INFO(this->get_logger(), "Oho! Parameter '%s' exists", parameter_name.c_str());
+    }
+    else
+    {
+      RCLCPP_INFO(this->get_logger(), "Oho! Parameter '%s' does not exist", parameter_name.c_str());
+    }
+  }
   init_services();
 }
 

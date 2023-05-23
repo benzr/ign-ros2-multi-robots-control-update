@@ -16,17 +16,20 @@ It uses a very simple differential drive robot.
 ```bash
 ros2 pkg create --build-type ament_python simple_test --node-name simple_test --dependencies rclpy geometry_msgs sensors_msgs
 ```
-Apply usual changes
+Apply usual changes :
  - Update **setup.py** to share files at execution (add launch/*.launch.py, model/*.sdf, model/*.urdf, world/*.sdf, config/*.yaml) and change usual information on maintainer, description ....
  - Create a sdf world in **world** folder (here we use empty world)
  - Create a **model** folder with 2 robots. Note that the joints of the wheel's motor have different names in the 2 robots. This is just to check if the robot description is loaded correctly (i.e. takes namespaces into account)
  - Create a **config** with the .yaml files defining the controllers, one file per robot.
  - Create a **launch** folder with one launch file per robot. Note that gazebo ignition is started with robot1.
 
+Note : The latest version of the robot uses a macro to define it. Hence, all the joints have the same names on the two robots. Namespaces are used to control the right joints on the right robot. In section [here](#test-namespaces-on-velocity-controllers-and-joint-trajectory-controllers),The two robots are spawned at start and a bash script load and test the controllers.
+
 ## changes
 Changes are briefly described here.
 ### gz_ros2_control
-Add namespaces in 'ign_ros2_control_plugin' and test that the 2 robots controllers are in different namespaces /robot1 and /robot2.
+Add namespaces in 'ign_ros2_control_plugin' and test that the 2 robots controllers are in different namespaces /robot1 
+and /robot2.
 ```bash
 # first terminal
 colcon build && source install/setup.bash && ros2 launch simple_test simple_diff_drive_robot1.launch.py
@@ -42,7 +45,10 @@ The execution of rqt_graph should give a graph with the  namespaces /robot1 and 
 Now we have to spawn the controllers with the same namespace of their controller managers. A new constructor allowing namespaces is added to 'controller_interface'. In 'controller_manager' store the namespace in a class variable and add a new load_control() function that takes the namespace as parameter. 
 
 ### ros2_controllers
-The idea is to leave the controllers unchanged, so we can use them is the same way with and without namespaces. Note that this has just been tested on 'velocity_controller'.
+The idea is to leave the controllers unchanged, so we can use them is the same way with and without namespaces. Note that this has just been tested on 'velocity_controller' and 'joint_trajectory_controller'.
+Minor change has been made in 'joint_trajectory_controller' to add the namespace on two topics :
+- /joint_trajectory  (to get the commands)
+- /state (to publish the states)
 
 ### known issues
 #### cannot unload controllers
@@ -59,7 +65,7 @@ ros2 control unload_controller -c /robot1/controller_manager velocity_controller
 joint_state_broadcaster has been replaced with joint_state_publisher, the later accepting easily namespaces.
 The use of joint_state_broadcaster has therefore not been tested.
 
-## test
+## test namespaces on velocity controllers
 Elements are launched separately for debug. Robot1 is spawned first in an empty world, then Robot2 is spawned. The controller managers are started during the spawn of the robots using the <gazebo> tag in URDF files. The controllers (velocity) are started using the spawner.py script of ROS2 control. To test it different velocity commands are published to the two robots. 
 ```bash
 # first terminal
@@ -74,7 +80,7 @@ source install/setup.bash && ros2 run controller_manager spawner.py -c /robot1/c
 source install/setup.bash && ros2 run controller_manager spawner.py -c /robot2/controller_manager -t velocity_controllers/JointGroupVelocityController -p simple_test/config/robot_controllers_robot2.yaml  velocity_controller
 # robots can now be controlled via namespaces, in place turn of robot1
 ros2 topic pub --once /robot1/velocity_controller/commands std_msgs/msg/Float64MultiArray "{data: [2,-2]}"
-# in place turn of robot2 of half the speed of robot1 and in the opposite direction
+# in place turn of robot2 at half the speed of robot1 and in the opposite direction
 ros2 topic pub --once /robot2/velocity_controller/commands std_msgs/msg/Float64MultiArray "{data: [-1,1]}"
 ```
 All these commands can be executed with a single launch file : simple_diff_drive_two_robots.launch.py
@@ -90,4 +96,50 @@ if **--once** is removed in the publish command, all the nodes and topics can be
 
 <center>
 <img src="/simple_test/resource/two_robots_velocity_controllers_with_namespaces.gif" width="400">
+</center>
+
+## test namespaces on velocity controllers and joint trajectory controllers
+
+### trajectory
+A turret has been added to the robot and the orientation (angular position) of the turret will be controlled using a joint trajectory controller to make the following "wiper" motion :
+- t=0s , angle=0° 
+- t=5s , angle=-45°
+- t=15s , angle=+45°
+- t=20s , angle=0° 
+
+### test
+The common parts of the robot are now defined by a xacro macro **simple_diff_drive_robot_with_turret.urdf.xacro**. 
+The two robots are defined by **simple_diff_drive_robot1_with_turret.urdf** and **simple_diff_drive_robot2_with_turret.urdf** in **model** folder.
+The parameters of the controllers are in yaml files **robot_controllers_robot1_with_turret.yaml** and **robot_controllers_robot2_with_turret.yaml** in **config** folder.
+As before robot1 has namespace /robot1 and robot2 has namespace /robot2.
+```bash
+# first terminal, start gazebo and the two robots
+colcon build && source install/setup.bash && ros2 launch simple_test simple_diff_drive_two_robots_with_turret.launch.py
+# second terminal , load and test the controllers
+source install/setup.bash && source simple_test/scripts/load_n_test_all_controllers.bash
+```
+The result is shown on the video below :
+<center>
+<img src="/simple_test/resource/ign_ros2_both_controllers.gif" width="400">
+</center>
+
+### plot turret angular position for both robots
+The simple_test node read the state of the joints and publish the actual and desired position if the **TurretPan** joint.
+```bash
+# third terminal, run simple_test node
+ros2 run simple_test simple_test --ros-args --params-file simple_test/config/simple_test.yaml
+# fourth terminal , rqt_plot the desired and actual values
+ros2 run rqt_plot rqt_plot /robot1/turret_actual_position/data /robot2/turret_actual_position/data /robot1/turret_desired_position/data /robot2/turret_desired_position/data
+# in the second terminal , test again the controllers (load skipped)
+source install/setup.bash && source simple_test/scripts/load_n_test_all_controllers.bash
+```
+The plots of the results are below, desired and actual are similar (perfect controller !)
+<center>
+<img src="/simple_test/resource/turret_pan_joint_trajectory.png" width="600">
+</center>
+
+The complete graph shows how **simple_test** interacts with the robots to extract actual and desired values for the **TurretPan** joint :
+
+<center>
+<img src="/simple_test/resource/rqt_graph_simple_test.png" width="600">
 </center>

@@ -606,7 +606,8 @@ JointTrajectoryController::on_configure(const rclcpp_lifecycle::State &)
     get_interface_list(state_interface_types_).c_str());
 
   default_tolerances_ = get_segment_tolerances(*node_, joint_names_);
-
+  // Oho! check open_loop_control parameter (must be set in yaml or in --ros-args when using namespaces)
+  RCLCPP_INFO(node_->get_logger(),"open_control_loop is %d",node_->get_parameter("open_loop_control").get_value<bool>());
   // Read parameters customizing controller for special cases
   open_loop_control_ = node_->get_parameter("open_loop_control").get_value<bool>();
 
@@ -630,6 +631,15 @@ JointTrajectoryController::on_configure(const rclcpp_lifecycle::State &)
   // TODO(karsten1987): create subscriber with subscription deactivated
   joint_command_subscriber_ = node_->create_subscription<trajectory_msgs::msg::JointTrajectory>(
     "~/joint_trajectory", rclcpp::SystemDefaultsQoS(), callback);
+  // Oho! try adding namespace and controller node name to define full topic in case above subscriber does not work
+  // std::string node_name = node_->get_name();
+  // // RCLCPP_INFO(node_->get_logger(), "Node Name: %s", node_name.c_str());
+  // std::string node_namespace = node_->get_namespace();
+  // //RCLCPP_INFO(node_->get_logger(), "Node Namespace: %s", node_namespace.c_str());
+  // std::string topic_name =  node_namespace + std::string("/") + node_name + std::string("/joint_trajectory");
+  // RCLCPP_INFO(node_->get_logger(), "joint_trajectory_controller command subscribes to topic : %s" , topic_name.c_str());
+  // joint_command_subscriber_ = node_->create_subscription<trajectory_msgs::msg::JointTrajectory>(
+  //   topic_name, rclcpp::SystemDefaultsQoS(), callback);
 
   // TODO(karsten1987): no lifecycle for subscriber yet
   // joint_command_subscriber_->on_activate();
@@ -647,6 +657,10 @@ JointTrajectoryController::on_configure(const rclcpp_lifecycle::State &)
   }
 
   publisher_ = node_->create_publisher<ControllerStateMsg>("~/state", rclcpp::SystemDefaultsQoS());
+  // Oho! try adding namespace and controller node name to define full topic in case above publisher does not work
+  // topic_name =  node_namespace + std::string("/") + node_name + std::string("/state");
+  // RCLCPP_INFO(node_->get_logger(), "joint_trajectory_controller state published on topic : %s" , topic_name.c_str());
+  // publisher_ = node_->create_publisher<ControllerStateMsg>(topic_name, rclcpp::SystemDefaultsQoS());
   state_publisher_ = std::make_unique<StatePublisher>(publisher_);
 
   const auto n_joints = joint_names_.size();

@@ -15,6 +15,7 @@ setup(
         (os.path.join('share', package_name), glob('launch/*.launch.py')),
         (os.path.join('share', package_name), glob('model/*.sdf')),
         (os.path.join('share', package_name), glob('model/*.urdf')),
+        (os.path.join('share', package_name), glob('model/*.xacro')),
         (os.path.join('share', package_name), glob('world/*.sdf')),
         (os.path.join('share', package_name), glob('config/*.yaml')),
     ],

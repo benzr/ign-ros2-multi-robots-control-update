@@ -1,0 +1,39 @@
+/robot2/controller_manager:
+  ros__parameters:
+    update_rate: 1000  # Hz
+
+    velocity_controller:
+      type: velocity_controllers/JointGroupVelocityController
+
+    joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    # joint_state_broadcaster:
+    #   type: joint_state_broadcaster/JointStateBroadcaster
+
+/robot2/velocity_controller:
+  ros__parameters:
+    joints:
+      - RightMotor
+      - LeftMotor
+    command_interfaces:
+      - velocity
+    state_interfaces:
+      - position
+      - velocity
+
+/robot2/joint_trajectory_controller:
+  ros__parameters:
+    joints:
+      - TurretPan
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+
+    # see https://control.ros.org/foxy/doc/ros2_controllers/joint_trajectory_controller/doc/userdoc.html
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+    allow_partial_joints_goal: false
+    open_loop_control: true

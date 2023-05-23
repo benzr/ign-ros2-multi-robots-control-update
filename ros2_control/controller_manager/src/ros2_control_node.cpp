@@ -45,6 +45,8 @@ int main(int argc, char ** argv)
     if (!cm->get_parameter("update_rate", update_rate))
     {
       RCLCPP_WARN(cm->get_logger(), "'update_rate' parameter not set, using default value.");
+      // Oho! try setting explicitely 'update_rate' , not tested
+      cm->set_parameter(rclcpp::Parameter("update_rate", update_rate));
     }
     RCLCPP_INFO(cm->get_logger(), "update rate is %d Hz", update_rate);
 

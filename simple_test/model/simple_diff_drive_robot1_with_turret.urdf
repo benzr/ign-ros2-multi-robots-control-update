@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<robot name="SimpleDiffDriveRobotWithTurret1" xmlns:xacro="http://ros.org/wiki/xacro">
+
+    <xacro:include filename="$(find simple_test)/simple_diff_drive_robot_with_turret.urdf.xacro" />
+    <!-- <xacro:include filename="simple_diff_drive_robot_with_turret.urdf.xacro" /> -->
+
+    <xacro:SimpleDiffDriveRobotWithTurret />
+
+  <gazebo>
+     <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+      <!-- <controller_manager_prefix_node_name>robot1</controller_manager_prefix_node_name> -->
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>/robot1/robot_state_publisher</robot_param_node>
+      <ros>
+        <namespace>/robot1</namespace>
+      </ros>
+      <parameters>$(find simple_test)/robot_controllers_robot1_with_turret.yaml</parameters>
+    </plugin>  
+  </gazebo>
+
+</robot>
