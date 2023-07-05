@@ -333,13 +333,18 @@ void IgnitionROS2ControlPlugin::Configure(
   if (!rclcpp::ok()) {
     rclcpp::init(static_cast<int>(argv.size()), argv.data());
     std::string node_name = "ignition_ros_control";
+    // the 4 following lines are disabled, work done later
+    //if (!controllerManagerPrefixNodeName.empty()) {
+    //  node_name = controllerManagerPrefixNodeName + "_" + node_name;
+    //}
+    //this->dataPtr->node_ = rclcpp::Node::make_shared(node_name);
   }
   // Oho! allow creation of multiple "ignition_ros_control" nodes 
   std::string node_name = "ignition_ros_control";
   if (!controllerManagerPrefixNodeName.empty()) {
     node_name = controllerManagerPrefixNodeName + "_" + node_name;
   }
-  // Oho! as --remap has no been placed in rclcpp::init() argv, we define ns explicitly here
+  // Oho! as --remap has not been placed in rclcpp::init() argv, we define ns explicitly here
   this->dataPtr->node_ = rclcpp::Node::make_shared(node_name,this->dataPtr->controller_namespace_);
 
   this->dataPtr->executor_ = std::make_shared<rclcpp::executors::MultiThreadedExecutor>();
